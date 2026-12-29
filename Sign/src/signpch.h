@@ -16,6 +16,9 @@
 #include <unordered_set>
 #include <ranges>
 #include <chrono>
+#include <filesystem>
+#include <format>
+#include <optional>
 
 #define NOMINMAX
 #include "Windows.h"

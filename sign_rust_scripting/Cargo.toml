@@ -1,0 +1,11 @@
+[package]
+name = "sign_rust_scripting"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+[lib]
+crate-type = ["cdylib"]
+
+[build-dependencies]
+bindgen = "0.73.2"

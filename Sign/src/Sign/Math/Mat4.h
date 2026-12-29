@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include "Vector3D.h"
+#include "Quaternion.h"
 
 namespace Sign {
 	class Mat4

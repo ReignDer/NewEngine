@@ -3,6 +3,7 @@
 #include "Sign/Scene/EntityECS.h"
 
 #include "Sign/Asset/AssetManager.h"
+#include "Sign/Rust-ScriptCore/ScriptingModule.h"
 namespace Sign {
 
 
@@ -104,6 +105,17 @@ namespace Sign {
         m_Registry.DestroyEntity(entity);
     }
 
+    EntityECS Scene::GetEntityWithUUID(uint64_t uuid)
+    {
+        auto it = m_EntityMap.find(uuid);
+        if (it != m_EntityMap.end())
+        {
+            return it->second;
+        }
+
+        return {};
+    }
+
     void Scene::OnUpdateRuntime(Timestep ts)
     {
         if (!m_IsPaused || m_StepFrame-- > 0)
@@ -112,6 +124,21 @@ namespace Sign {
                 std::println("Physics Update");
                 std::println("Timestep: {}", static_cast<float>(ts));
 
+                ScriptingModule::ReloadIfChanged(this);
+
+                auto& scPool = m_Registry.GetPool<ScriptComponent>();
+                for (auto& e : scPool)
+                {
+                    EntityECS entity = { e.m_entity, this };
+                    auto& sc = entity.GetComponent<ScriptComponent>();
+                    uint64_t uuid = static_cast<uint64_t>(entity.GetUUID());
+                    if (!sc.Initialized)
+                    {
+                        sc.Initialized = true;
+                    }
+                    ScriptingModule::OnUpdate(sc.ScriptSymbol, uuid, ts);
+
+                }
                 m_PhysicsWorld->update(ts);
 
 
@@ -233,11 +260,18 @@ namespace Sign {
     void Scene::OnRuntimeStart()
     {
         m_Running = true;
+        std::system("cargo build --manifest-path sign_rust_scripting/Cargo.toml");
         OnPhysics3DStart();
     }
     void Scene::OnRuntimeStop()
     {
         m_Running = false;
+        auto& scPool = m_Registry.GetPool<ScriptComponent>();
+        for (auto& sc : scPool)
+        {
+            sc.Initialized = false;
+
+        }
         OnPhysics3DStop();
     }
     void Scene::Step(int frames)
@@ -450,6 +484,11 @@ namespace Sign {
     void Scene::OnComponentAdded<CameraComponent>(EntityECS entity, CameraComponent& component)
     {
         
+    }
+    template<>
+    void Scene::OnComponentAdded<ScriptComponent>(EntityECS entity, ScriptComponent& component)
+    {
+
     }
 
 }

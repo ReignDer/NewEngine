@@ -19,6 +19,7 @@
 #include "ImGui/ImGuiLayer.h"
 #include "Sign/Time.h"
 #include "Timestep.h"
+#include "Rust-ScriptCore/ScriptingModule.h"
 
 
 

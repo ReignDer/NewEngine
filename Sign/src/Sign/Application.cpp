@@ -36,6 +36,8 @@ namespace Sign {
 		Renderer::Init(m_Window->GetContext());
 		Renderer::Resizebuffers(m_Window->GetFrameBufferSize().x, m_Window->GetFrameBufferSize().y);
 		Renderer::BeginInitializationCommand();
+
+		ScriptingModule::Init();
 		m_ImGuiLayer = new ImGuiLayer;
 		PushOverlay(m_ImGuiLayer);
 
@@ -44,6 +46,7 @@ namespace Sign {
 	{
 
 		m_LayerStack.Clear();
+		ScriptingModule::ShutDown();
 		Renderer::ShutDown();
 		m_Window.reset();
 		std::println("App Destroyed");

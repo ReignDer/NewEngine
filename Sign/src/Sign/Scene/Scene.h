@@ -1,5 +1,6 @@
 #pragma once
 #include <string>
+#include <cstdlib>
 #include <reactphysics3d/reactphysics3d.h>
 #include "Sign/Scene/ECS/Registry.h"
 #include "Sign/Scene/ECS/Components.h"
@@ -7,6 +8,7 @@
 #include "Sign/Physics/PhysicsUtils.h"
 #include "Sign/UUID.h"
 #include "Sign/Renderer/PerspectiveCamera.h"
+
 namespace Sign {
 
 	class EntityECS;
@@ -22,6 +24,7 @@ namespace Sign {
 		EntityECS CreateEntityWithUUID(UUID uuid, std::string_view name);
 
 		void DestroyEntity(EntityECS entity);
+		EntityECS GetEntityWithUUID(uint64_t uuid);
 
 		Registry& GetRegistry() { return m_Registry; }
 

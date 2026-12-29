@@ -349,6 +349,7 @@ namespace Sign {
 			DisplayAddComponentEntry<CapsuleColliderComponent>("Capsule Collider");
 			DisplayAddComponentEntry<MeshRendererComponent>("Mesh Renderer");
 			DisplayAddComponentEntry<LightComponent>("Light");
+			DisplayAddComponentEntry<ScriptComponent>("Rust Script");
 			
 			ImGui::EndPopup();
 		}
@@ -564,6 +565,20 @@ namespace Sign {
 				ImGui::DragFloat("Inner Cone Angle", &component.InnerConeAngle, 0.01f, 0.0f, 1000.0f);
 				ImGui::DragFloat("Outer Cone Angle", &component.OuterConeAngle, 0.01f, 0.0f, 1000.0f);
 				ImGui::PopItemWidth();
+			});
+
+		DrawComponent<ScriptComponent>("Rust Script", entity, [](auto& component)
+			{
+				
+				char buffer[256];
+				memset(buffer, 0, sizeof(buffer));
+				strcpy_s(buffer, sizeof(buffer), component.ScriptSymbol.c_str());
+
+				if (ImGui::InputText("##Name", buffer, sizeof(buffer))) {
+					component.ScriptSymbol = std::string(buffer);
+				}
+				
+				
 			});
 
 	}

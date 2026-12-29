@@ -166,12 +166,26 @@ namespace Sign {
 
 		EntityID m_entity = INVALID_ENTITY_ID;
 	};
+
+	struct ScriptComponent
+	{
+		std::string ScriptSymbol;
+		bool Initialized = false;
+
+		ScriptComponent() = default;
+		ScriptComponent(const ScriptComponent&) = default;
+		ScriptComponent(std::string_view symbol) : ScriptSymbol(symbol) {}
+
+		EntityID m_entity = INVALID_ENTITY_ID;
+	};
 	template<typename... Component>
 	struct ComponentGroup
 	{
 	};
 
 	using AllComponents =
-		ComponentGroup<TransformComponent, MeshRendererComponent, RigidBody3D, Box3DColliderComponent, SphereColliderComponent, CapsuleColliderComponent, LightComponent, CameraComponent>;
+		ComponentGroup<TransformComponent, MeshRendererComponent, RigidBody3D, 
+		Box3DColliderComponent, SphereColliderComponent, CapsuleColliderComponent, 
+		LightComponent, CameraComponent, ScriptComponent>;
 
 }

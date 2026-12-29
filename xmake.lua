@@ -18,6 +18,20 @@ includes("Sign/vendor/ImGuizmo")
 includes("Sign/vendor/ReactPhysics")
 includes("Sign/vendor/yaml-cpp")
 includes("Sign/vendor/jsoncpp")
+
+target("SignScripting")
+	set_kind("phony")
+	add_includedirs("sign_rust_scripting/include", {public = true})
+	on_build( function(target)
+		local args = {"build", "--manifest-path", path.join(os.scriptdir(), "sign_rust_scripting", "Cargo.toml")}
+		if is_mode("release") then
+			table.insert(args, "--release")
+		end
+		os.execv("cargo", args)
+		--os.execv("cbindgen", {"--lang", "c++", "--output", "include/bindings.h"},
+			--{curdir = path.join(os.scriptdir(), "sign_rust_scripting")})
+	end)
+
 target("Sign")
 	set_kind("static")
 	set_languages("c++23")
@@ -48,7 +62,17 @@ target("Sign")
 		"Sign/vendor/jsoncpp/include",
 		"Sign/src", {public = true} )
 
-	add_deps("ImGui", "DirectXTex", "ImGuizmo","ReactPhysics","yaml-cpp","jsoncpp",{public = true})
+	add_deps(
+		"ImGui", 
+		"DirectXTex", 
+		"ImGuizmo",
+		"ReactPhysics",
+		"yaml-cpp",
+		"jsoncpp", 
+		"SignScripting", 
+		{public = true}
+	)
+	
 	add_links(
 		--"ImGui",
 		"dwmapi.lib", "d3d12.lib", "dxgi.lib",
@@ -56,6 +80,10 @@ target("Sign")
 		"user32.lib", "gdi32.lib","shell32.lib"
 	)
 
+	local dll = path.join(os.scriptdir(), "sign_rust_scripting", "target",
+						is_mode("release") and "release" or "debug",
+						"sign_rust_scripting.dll")
+	add_defines('SCRIPT_LIB_PATH="' .. dll:gsub("\\", "/") .. '"')
 
 	if is_os("windows") then
 		set_languages("c++23")
